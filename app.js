@@ -1,42 +1,61 @@
-/* KAZI IT — new site logic (2026). Fresh organisation; same Supabase contract as before.
-   Tables: courses, applications, enrollments, notices, banners, photo_album, site_content, classes, profiles.
-   RPCs: submit_kazi_application, student_portal_lookup, student_portal_save_photo, student_my_classes.
-   Edge fn: kazi-admin-login. No service_role key in the browser. No emoji anywhere. */
+/* KAZI IT — Design 2 "Ink & Gold" logic (2026). Reorganised from the proven
+   kazi-it-new-2026 logic; same Supabase contract, no new backend.
+   Tables: courses, applications, enrollments, notices, banners, photo_album,
+   site_content, classes, profiles.
+   RPCs: submit_kazi_application, student_portal_lookup, student_portal_save_photo,
+   student_my_classes. Edge fn: kazi-admin-login. No service_role key here.
+   Default theme: DARK. No emoji anywhere. */
 (() => {
 'use strict';
+
+/* ============ 0. Config, helpers, Supabase client ============ */
 const C = window.KAZI_CONFIG || {};
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const wa = C.WHATSAPP_NUMBER || '8801701090350';
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const WA = C.WHATSAPP_NUMBER || '8801701090350';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slugify = s => String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const db = (C.SUPABASE_URL && C.SUPABASE_ANON_KEY && window.supabase)
-  ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+  ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+  : null;
 function status(el, msg, err) { if (!el) return; el.textContent = msg; el.classList.remove('hidden'); el.classList.toggle('error', !!err); }
 function toast(msg) { const t = $('#toast'); if (!t) return; t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3200); }
-function csv(rows, name) { const blob = new Blob(['\ufeff' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href); }
+function toCsv(rows, name) {
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
 
-/* ---------- theme, nav, scroll, reveal ---------- */
+/* ============ 1. Theme (default DARK), nav, scroll chrome ============ */
 const themeBtn = $('#theme-toggle');
-function applyTheme(t) { document.documentElement.dataset.theme = t; localStorage.setItem('kazi-theme', t); if (themeBtn) themeBtn.textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; }
-applyTheme(localStorage.getItem('kazi-theme') || 'light');
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem('kazi-theme2', t);
+  if (themeBtn) themeBtn.textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+}
+applyTheme(localStorage.getItem('kazi-theme2') || 'dark');
 themeBtn?.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
-$('#menu')?.addEventListener('click', () => { const n = $('#links'); n.classList.toggle('open'); });
+$('#menu')?.addEventListener('click', () => $('#links')?.classList.toggle('open'));
 $$('#links a').forEach(a => a.addEventListener('click', () => $('#links')?.classList.remove('open')));
 if ($('#year')) $('#year').textContent = new Date().getFullYear();
-window.addEventListener('scroll', () => { const h = document.documentElement; const p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100; const bar = $('#progress'); if (bar) bar.style.width = p + '%'; const top = $('#to-top'); if (top) top.style.display = h.scrollTop > 500 ? 'block' : 'none'; }, { passive: true });
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) * 100;
+  const bar = $('#progress'); if (bar) bar.style.width = p + '%';
+  const top = $('#to-top'); if (top) top.style.display = h.scrollTop > 500 ? 'block' : 'none';
+}, { passive: true });
 $('#to-top')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
 $$('.reveal').forEach(el => io.observe(el));
-$$('[data-whatsapp]').forEach(a => a.href = 'https://wa.me/' + wa);
+$$('[data-whatsapp]').forEach(a => { if (!a.dataset.waText) a.href = 'https://wa.me/' + WA; });
 
-/* ---------- PWA: service worker + install prompt ---------- */
+/* ============ 2. PWA: service worker + install prompt ============ */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(() => {});
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('#install-bar')?.classList.remove('hidden'); });
 $('#install-now')?.addEventListener('click', async () => { if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; } $('#install-bar')?.classList.add('hidden'); });
 $('#install-later')?.addEventListener('click', () => $('#install-bar')?.classList.add('hidden'));
 
-/* ---------- site content (admin-editable text/logo) ---------- */
+/* ============ 3. Admin-editable site content ============ */
 async function loadSiteContent() {
   if (!db) return;
   try {
@@ -50,17 +69,19 @@ async function loadSiteContent() {
 }
 loadSiteContent();
 
-/* ---------- notices: ticker + public list ---------- */
+/* ============ 4. Notices: live ticker + public list ============ */
 async function loadNotices() {
   const ticker = $('#ticker-text'), host = $('#public-notices');
   let rows = [];
   if (db) { const { data } = await db.from('notices').select('title,body,created_at').is('student_id', null).eq('active', true).order('created_at', { ascending: false }).limit(20); rows = data || []; }
   if (ticker) ticker.textContent = rows.length ? rows.map(n => n.title).join('   •   ') : 'KAZI IT AND INSTITUTE — ভর্তি চলছে। বিস্তারিত জানতে WhatsApp করুন: 01701-090350';
-  if (host) host.innerHTML = rows.length ? rows.map(n => '<article class="notice-item reveal in"><small>' + new Date(n.created_at).toLocaleDateString('bn-BD') + '</small><h3>' + esc(n.title) + '</h3><p>' + esc(n.body) + '</p></article>').join('') : '<p class="muted">এখনো কোনো নোটিশ প্রকাশ করা হয়নি।</p>';
+  if (host) host.innerHTML = rows.length
+    ? rows.map(n => '<article class="notice-item reveal in"><small>' + new Date(n.created_at).toLocaleDateString('bn-BD') + '</small><h3>' + esc(n.title) + '</h3><p>' + esc(n.body) + '</p></article>').join('')
+    : '<p class="muted">এখনো কোনো নোটিশ প্রকাশ করা হয়নি।</p>';
 }
 loadNotices();
 
-/* ---------- banners + pinned album on home ---------- */
+/* ============ 5. Banners + public photo album ============ */
 async function loadBanners() {
   const host = $('#public-banners'); if (!host || !db) return;
   const { data: pins } = await db.from('photo_album').select('*').eq('active', true).eq('pinned', true).order('created_at', { ascending: false }).limit(2);
@@ -77,7 +98,7 @@ async function loadPublicAlbum() {
 }
 loadPublicAlbum();
 
-/* ---------- courses: fallback catalogue + DB merge ---------- */
+/* ============ 6. Courses: fallback catalogue, DB merge, filters, compare ============ */
 const FALLBACK_COURSES = [
   { slug: 'computer-fundamentals', title: 'Computer Fundamentals', title_bn: 'কম্পিউটার ফান্ডামেন্টাল', description: 'কম্পিউটার পরিচিতি ও টাইপিং, ফাইল ও ফোল্ডার ব্যবস্থাপনা, ইন্টারনেট, ইমেইল ও অনলাইন নিরাপত্তা এবং দৈনন্দিন ডিজিটাল কাজের অনুশীলন।', curriculum: 'কম্পিউটার পরিচিতি ও টাইপিং\nফাইল ও ফোল্ডার ব্যবস্থাপনা\nইন্টারনেট, ইমেইল ও অনলাইন নিরাপত্তা\nদৈনন্দিন ডিজিটাল কাজের অনুশীলন', fee: 'অফিস থেকে নিশ্চিত করুন', duration: 'ব্যাচ অনুযায়ী নিশ্চিত করুন', conditions: 'ভর্তির আগে অফিস থেকে নিশ্চিত করুন', image_url: '', active: true },
   { slug: 'microsoft-office', title: 'Microsoft Office', title_bn: 'মাইক্রোসফট অফিস', description: 'Word, Excel ও PowerPoint ব্যবহার করে ডকুমেন্ট, হিসাব এবং প্রেজেন্টেশন তৈরির অনুশীলন।', curriculum: 'MS Word ডকুমেন্ট তৈরি\nExcel শিট ও ফর্মুলা\nPowerPoint প্রেজেন্টেশন\nবাস্তব কাজের ফাইল অনুশীলন', fee: 'অফিস থেকে নিশ্চিত করুন', duration: 'ব্যাচ অনুযায়ী নিশ্চিত করুন', conditions: 'ভর্তির আগে অফিস থেকে নিশ্চিত করুন', image_url: '', active: true },
@@ -101,14 +122,13 @@ async function fetchCourses() {
 function courseCard(c) {
   return '<article class="card course-card reveal in">' + (c.image_url ? '<img src="' + esc(c.image_url) + '" alt="' + esc(c.title_bn || c.title) + '">' : '<div class="ph">KAZI IT</div>') +
     '<div class="body"><h3>' + esc(c.title_bn || c.title) + '</h3><p class="muted">' + esc(c.title || '') + '</p><p>' + esc(String(c.description || '').slice(0, 140)) + '</p>' +
-    '<div class="tags"><span class="tag">' + esc(c.fee || 'ফি জানতে যোগাযোগ করুন') + '</span><span class="tag">' + esc(c.duration || 'সময়কাল জানতে যোগাযোগ করুন') + '</span></div>' +
+    '<div class="tags"><span class="tag">' + esc(c.fee || 'ফি জানতে যোগাযোগ করুন') + '</span><span class="tag green">' + esc(c.duration || 'সময়কাল জানতে যোগাযোগ করুন') + '</span></div>' +
     '<div class="actions"><a class="btn" href="course-details.html?slug=' + encodeURIComponent(c.slug) + '">বিস্তারিত</a>' +
     '<a class="btn outline" href="apply.html?course=' + encodeURIComponent(c.slug) + '">ভর্তি আবেদন</a>' +
     '<button class="btn ghost" type="button" data-compare="' + esc(c.slug) + '">তুলনা করুন</button></div></div></article>';
 }
-/* course search + fee/duration filter + sort + compare */
-const compareSet = new Set(JSON.parse(localStorage.getItem('kazi-compare') || '[]'));
-function saveCompare() { localStorage.setItem('kazi-compare', JSON.stringify([...compareSet])); renderCompareTray(); }
+const compareSet = new Set(JSON.parse(localStorage.getItem('kazi-compare2') || '[]'));
+function saveCompare() { localStorage.setItem('kazi-compare2', JSON.stringify([...compareSet])); renderCompareTray(); }
 function renderCompareTray() {
   const tray = $('#compare-tray'); if (!tray) return;
   if (!compareSet.size) { tray.classList.add('hidden'); return; }
@@ -135,7 +155,11 @@ async function loadCourseLists() {
   if (!hosts.length && !$('#course-search')) return;
   const rows = await fetchCourses();
   const select = $('#course');
-  if (select) { const q = new URLSearchParams(location.search).get('course'); rows.forEach(c => { if (![...select.options].some(o => o.value === c.title)) { const op = document.createElement('option'); op.value = c.title; op.textContent = c.title_bn || c.title; select.appendChild(op); } }); const chosen = rows.find(c => c.slug === slugify(q || '')); if (chosen) select.value = chosen.title; }
+  if (select) {
+    const q = new URLSearchParams(location.search).get('course');
+    rows.forEach(c => { if (![...select.options].some(o => o.value === c.title)) { const op = document.createElement('option'); op.value = c.title; op.textContent = c.title_bn || c.title; select.appendChild(op); } });
+    const chosen = rows.find(c => c.slug === slugify(q || '')); if (chosen) select.value = chosen.title;
+  }
   const render = list => hosts.forEach(h => h.innerHTML = list.length ? list.map(courseCard).join('') : '<p class="muted">এই খোঁজে কোনো কোর্স পাওয়া যায়নি।</p>');
   render(rows);
   const applyFilters = () => {
@@ -154,7 +178,7 @@ async function loadCourseLists() {
 }
 loadCourseLists();
 
-/* ---------- course details ---------- */
+/* ============ 7. Course details page ============ */
 async function loadCourseDetails() {
   const host = $('#course-detail-content'); if (!host) return;
   const slug = slugify(new URLSearchParams(location.search).get('slug') || '');
@@ -163,7 +187,7 @@ async function loadCourseDetails() {
   const c = rows.find(x => x.slug === slug);
   if (!c) { host.innerHTML = '<div class="card"><h2>কোর্সটি পাওয়া যায়নি</h2><p>কোর্সটি মুছে ফেলা হয়েছে অথবা এখন প্রকাশিত নেই।</p><a class="btn" href="courses.html">সব কোর্স দেখুন</a></div>'; return; }
   document.title = (c.title_bn || c.title) + ' | KAZI IT AND INSTITUTE';
-  host.innerHTML = '<div class="card">' + (c.image_url ? '<img src="' + esc(c.image_url) + '" alt="' + esc(c.title_bn || c.title) + '" style="border-radius:14px;margin-bottom:14px">' : '') +
+  host.innerHTML = '<div class="card gold-edge">' + (c.image_url ? '<img src="' + esc(c.image_url) + '" alt="' + esc(c.title_bn || c.title) + '" style="border-radius:10px;margin-bottom:16px">' : '') +
     '<div class="kicker">Course Details</div><h1>' + esc(c.title_bn || c.title) + '</h1><p class="muted">' + esc(c.title || '') + '</p>' +
     '<div class="grid2"><div class="notice-item"><small>কোর্স ফি</small><div><b>' + esc(c.fee || 'অফিসে যোগাযোগ করুন') + '</b></div></div><div class="notice-item"><small>সময়কাল</small><div><b>' + esc(c.duration || 'অফিসে যোগাযোগ করুন') + '</b></div></div></div>' +
     '<h2>কোর্স সম্পর্কে বিস্তারিত</h2><p>' + esc(c.description || '').replace(/\n/g, '<br>') + '</p>' +
@@ -171,12 +195,11 @@ async function loadCourseDetails() {
     '<h3>ক্লাস ও ভর্তির তথ্য</h3><p>' + esc(c.conditions || 'ভর্তি, ক্লাসের সময় ও অন্যান্য শর্ত জানতে প্রতিষ্ঠানে সরাসরি যোগাযোগ করুন।').replace(/\n/g, '<br>') + '</p>' +
     '<p class="muted">ভর্তির পর Student ID দিয়ে Student Portal-এ লগইন করলে আপনার কোর্সের অনলাইন ক্লাসের তথ্য ও (প্রযোজ্য হলে) Zoom লিংক সেখানেই দেখতে পাবেন। Zoom লিংক প্রকাশ্যে দেওয়া হয় না।</p>' +
     '<div class="actions"><a class="btn" href="apply.html?course=' + encodeURIComponent(c.slug) + '">এই কোর্সে ভর্তি আবেদন</a>' +
-    '<a class="btn outline" data-whatsapp href="https://wa.me/' + wa + '">WhatsApp-এ জানুন</a></div></div>';
-  $$('#course-detail-content [data-whatsapp]').forEach(a => a.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('KAZI IT AND INSTITUTE - ' + (c.title_bn || c.title) + ' কোর্স সম্পর্কে জানতে চাই।'));
+    '<a class="btn outline" data-whatsapp href="https://wa.me/' + WA + '?text=' + encodeURIComponent('KAZI IT AND INSTITUTE - ' + (c.title_bn || c.title) + ' কোর্স সম্পর্কে জানতে চাই।') + '">WhatsApp-এ জানুন</a></div></div>';
 }
 loadCourseDetails();
 
-/* ---------- next class countdown (home) ---------- */
+/* ============ 8. Next-class countdown (home) ============ */
 async function loadCountdown() {
   const host = $('#class-countdown'); if (!host || !db) return;
   const { data } = await db.from('classes').select('title,starts_at').eq('active', true).gt('starts_at', new Date().toISOString()).order('starts_at', { ascending: true }).limit(1);
@@ -184,12 +207,17 @@ async function loadCountdown() {
   if (!next?.starts_at) { host.innerHTML = '<p class="muted">পরবর্তী অনলাইন ক্লাসের সময়সূচি শিগগিরই জানানো হবে। ভর্তি শিক্ষার্থীরা Student Portal-এ নিজের কোর্সের ক্লাস দেখতে পাবেন।</p>'; return; }
   const target = new Date(next.starts_at).getTime();
   host.innerHTML = '<p><b>পরবর্তী ক্লাস:</b> ' + esc(next.title) + ' — ' + new Date(next.starts_at).toLocaleString('bn-BD') + '</p><div class="countdown"><div><b id="cd-d">0</b>দিন</div><div><b id="cd-h">0</b>ঘণ্টা</div><div><b id="cd-m">0</b>মিনিট</div><div><b id="cd-s">0</b>সেকেন্ড</div></div>';
-  const tick = () => { let d = Math.max(0, target - Date.now()); const dd = Math.floor(d / 864e5); d %= 864e5; const hh = Math.floor(d / 36e5); d %= 36e5; const mm = Math.floor(d / 6e4); const ss = Math.floor(d % 6e4 / 1e3); const set = (id, v) => { const el = $(id); if (el) el.textContent = v; }; set('#cd-d', dd); set('#cd-h', hh); set('#cd-m', mm); set('#cd-s', ss); };
+  const tick = () => {
+    let d = Math.max(0, target - Date.now());
+    const dd = Math.floor(d / 864e5); d %= 864e5; const hh = Math.floor(d / 36e5); d %= 36e5; const mm = Math.floor(d / 6e4); const ss = Math.floor(d % 6e4 / 1e3);
+    const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+    set('#cd-d', dd); set('#cd-h', hh); set('#cd-m', mm); set('#cd-s', ss);
+  };
   tick(); setInterval(tick, 1000);
 }
 loadCountdown();
 
-/* ---------- admission ---------- */
+/* ============ 9. Admission form -> submit_kazi_application ============ */
 const af = $('#application-form');
 if (af) af.addEventListener('submit', async e => {
   e.preventDefault();
@@ -204,14 +232,14 @@ if (af) af.addEventListener('submit', async e => {
     status(st, 'আবেদন সফলভাবে জমা হয়েছে! আপনার Student ID: ' + sid + '। Student ID কপি করে রাখুন।');
     let out = $('#generated-student-id');
     if (!out) { out = document.createElement('div'); out.id = 'generated-student-id'; out.className = 'card'; st.after(out); }
-    out.innerHTML = '<h3>আপনার Student ID</h3><p style="font-size:26px;font-weight:800;color:var(--accent)">' + esc(sid) + '</p><div class="actions"><button class="btn" type="button" id="copy-student-id">Student ID কপি করুন</button><a class="btn outline" href="student-login.html">Student Portal খুলুন</a></div>';
+    out.innerHTML = '<h3>আপনার Student ID</h3><p style="font-size:28px;font-weight:800;color:var(--gold);font-family:var(--serif)">' + esc(sid) + '</p><div class="actions"><button class="btn" type="button" id="copy-student-id">Student ID কপি করুন</button><a class="btn outline" href="student-login.html">Student Portal খুলুন</a></div>';
     $('#copy-student-id').onclick = () => { navigator.clipboard.writeText(sid); toast('Student ID কপি হয়েছে।'); };
     af.reset();
   } catch (err) { status(st, 'আবেদন সম্পন্ন হয়নি: ' + (err.message || 'আবার চেষ্টা করুন'), true); }
   finally { btn.disabled = false; btn.textContent = 'আবেদন জমা দিন ও Student ID তৈরি করুন'; }
 });
 
-/* ---------- student portal ---------- */
+/* ============ 10. Student portal: ID + mobile only ============ */
 const lf = $('#student-login-form');
 async function studentPortalLogin(studentId, phone, automatic) {
   const st = $('#login-status'), btn = lf?.querySelector('[type=submit]');
@@ -222,8 +250,8 @@ async function studentPortalLogin(studentId, phone, automatic) {
     const { data, error } = await db.rpc('student_portal_lookup', { p_student_id: studentId, p_phone: phone });
     if (error) throw error;
     const student = Array.isArray(data) ? data[0] : data;
-    if (!student) { localStorage.removeItem('kazi_student_login'); lf?.classList.remove('hidden'); status(st, 'Student ID ও মোবাইল নম্বর মেলেনি, অথবা আবেদন অনুমোদিত হয়নি।', true); return; }
-    localStorage.setItem('kazi_student_login', JSON.stringify({ studentId, phone }));
+    if (!student) { localStorage.removeItem('kazi_student_login2'); lf?.classList.remove('hidden'); status(st, 'Student ID ও মোবাইল নম্বর মেলেনি, অথবা আবেদন অনুমোদিত হয়নি।', true); return; }
+    localStorage.setItem('kazi_student_login2', JSON.stringify({ studentId, phone }));
     lf?.classList.add('hidden');
     renderStudentPortal(student, studentId, phone);
     status(st, automatic ? 'আগের লগইন থেকে প্রবেশ করা হয়েছে।' : 'লগইন সফল হয়েছে।');
@@ -232,13 +260,13 @@ async function studentPortalLogin(studentId, phone, automatic) {
 }
 if (lf) {
   lf.addEventListener('submit', e => { e.preventDefault(); studentPortalLogin($('#student-id')?.value?.trim(), $('#student-phone')?.value?.trim(), false); });
-  try { const saved = JSON.parse(localStorage.getItem('kazi_student_login') || 'null'); if (saved?.studentId && saved?.phone) studentPortalLogin(saved.studentId, saved.phone, true); } catch (_) { localStorage.removeItem('kazi_student_login'); }
+  try { const saved = JSON.parse(localStorage.getItem('kazi_student_login2') || 'null'); if (saved?.studentId && saved?.phone) studentPortalLogin(saved.studentId, saved.phone, true); } catch (_) { localStorage.removeItem('kazi_student_login2'); }
 }
 function renderStudentPortal(student, studentId, phone) {
   const box = $('#student-dashboard'); if (!box) return;
   box.classList.remove('hidden');
   const photo = typeof student.profile_photo_data === 'string' && student.profile_photo_data.startsWith('data:image/') ? student.profile_photo_data : '';
-  box.innerHTML = '<div class="card"><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">' +
+  box.innerHTML = '<div class="card gold-edge"><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">' +
     '<img id="student-own-photo" class="avatar" src="' + esc(photo) + '" alt="প্রোফাইল ছবি" style="' + (photo ? '' : 'display:none') + '">' +
     '<div><h2>' + esc(student.full_name || 'শিক্ষার্থী') + '</h2><p>Student ID: <b>' + esc(student.student_id || '—') + '</b></p><p class="muted">কোর্স: ' + esc(student.course || '—') + ' · শাখা: ' + esc(student.branch || '—') + '</p></div></div>' +
     '<h3>আমার শেখার অগ্রগতি</h3><div id="student-progress"><p class="muted">অগ্রগতি লোড হচ্ছে…</p></div>' +
@@ -263,7 +291,7 @@ function renderStudentPortal(student, studentId, phone) {
     } catch (err) { status(ps, 'ছবি আপলোড হয়নি: ' + (err.message || 'Supabase SQL setup যাচাই করুন।'), true); }
     finally { ub.disabled = false; ub.textContent = 'ছবি আপলোড / পরিবর্তন করুন'; }
   });
-  $('#student-logout').onclick = () => { localStorage.removeItem('kazi_student_login'); box.classList.add('hidden'); box.innerHTML = ''; lf?.classList.remove('hidden'); lf?.reset(); status($('#login-status'), 'আপনি লগআউট করেছেন।'); };
+  $('#student-logout').onclick = () => { localStorage.removeItem('kazi_student_login2'); box.classList.add('hidden'); box.innerHTML = ''; lf?.classList.remove('hidden'); lf?.reset(); status($('#login-status'), 'আপনি লগআউট করেছেন।'); };
   (async () => {
     const online = $('#student-online-class');
     let classes = [];
@@ -271,7 +299,7 @@ function renderStudentPortal(student, studentId, phone) {
       const { data, error } = await db.rpc('student_my_classes', { p_student_id: studentId, p_phone: phone });
       if (error) throw error; classes = Array.isArray(data) ? data : [];
       online.innerHTML = classes.length ? classes.map(cl => '<article class="notice-item"><h3>' + esc(cl.class_title || 'অনলাইন ক্লাস') + '</h3><p>কোর্স: ' + esc(cl.course_title || student.course || '—') + '</p>' + (cl.schedule_text ? '<p>সময়সূচি: ' + esc(cl.schedule_text) + '</p>' : '') + (cl.starts_at ? '<p>শুরু: ' + esc(new Date(cl.starts_at).toLocaleString('bn-BD')) + '</p>' : '') + (cl.zoom_url ? '<p><a class="btn" href="' + esc(cl.zoom_url) + '" target="_blank" rel="noopener">Zoom ক্লাসে যোগ দিন</a></p>' : '<p>Zoom লিংক এখনো যোগ করা হয়নি।</p>') + (cl.zoom_passcode ? '<p>Passcode: <b>' + esc(cl.zoom_passcode) + '</b></p>' : '') + '<p class="muted">Zoom সরাসরি ওয়েবসাইটে Embed করা যায় না — লিংকটি Zoom-এর Web Client/অ্যাপে খুলবে।</p></article>').join('') : '<p>আপনার কোর্সের জন্য এখনো কোনো অনলাইন ক্লাস যোগ করা হয়নি।</p><p class="muted">শুধু ভর্তি (enrolled) শিক্ষার্থীরাই তাদের কোর্সের Zoom লিংক দেখতে পারে।</p>';
-    } catch (err) { online.innerHTML = '<p>অনলাইন ক্লাসের তথ্য এখন লোড করা যাচ্ছে না। WhatsApp-এ যোগাযোগ করুন।</p><a class="btn outline" data-whatsapp href="https://wa.me/' + wa + '">WhatsApp সহায়তা</a>'; }
+    } catch (err) { online.innerHTML = '<p>অনলাইন ক্লাসের তথ্য এখন লোড করা যাচ্ছে না। WhatsApp-এ যোগাযোগ করুন।</p><a class="btn outline" data-whatsapp href="https://wa.me/' + WA + '">WhatsApp সহায়তা</a>'; }
     const prog = $('#student-progress');
     if (prog) {
       const total = ALL_COURSES.length || 1;
@@ -290,7 +318,7 @@ const profileParams = new URLSearchParams(location.search);
 if ($('#profile-page-id') && profileParams.get('admin') === '1') {
   const form = $('#student-login-form'), host = $('#student-dashboard'), id = profileParams.get('id')?.trim();
   if (form) form.classList.add('hidden');
-  const h1 = document.querySelector('.page-hero h1'); if (h1) h1.textContent = 'শিক্ষার্থীর অ্যাকাউন্ট';
+  const h1 = document.querySelector('.page-head h1'); if (h1) h1.textContent = 'শিক্ষার্থীর অ্যাকাউন্ট';
   if (host) { host.classList.remove('hidden'); host.innerHTML = '<p class="muted">Admin session যাচাই হচ্ছে…</p>'; }
   (async () => {
     try {
@@ -304,12 +332,12 @@ if ($('#profile-page-id') && profileParams.get('admin') === '1') {
       const { data: profile } = await db.from('profiles').select('profile_photo_url').eq('student_id', id).maybeSingle();
       const photo = (typeof student.profile_photo_data === 'string' && student.profile_photo_data.startsWith('data:image/') ? student.profile_photo_data : '') || profile?.profile_photo_url || '';
       const row = (l, v) => '<div class="notice-item"><small class="muted">' + l + '</small><div><b>' + esc(v || '—') + '</b></div></div>';
-      host.innerHTML = '<div class="card"><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">' + (photo ? '<img class="avatar" src="' + esc(photo) + '" alt="Student photo">' : '') + '<div><h2>' + esc(student.full_name || 'শিক্ষার্থী') + '</h2><p>Student ID: <b>' + esc(student.student_id || id) + '</b></p><span class="tag">Admin View</span></div></div><div class="grid2" style="margin-top:18px">' + row('পূর্ণ নাম', student.full_name) + row('মোবাইল নম্বর', student.phone) + row('পিতার নাম', student.father_name) + row('মাতার নাম', student.mother_name) + row('কোর্স', student.course) + row('শাখা', student.branch) + row('আবেদনের অবস্থা', student.status) + row('আবেদনের তারিখ', student.created_at ? new Date(student.created_at).toLocaleDateString('bn-BD') : '') + '</div><p class="muted">এই তথ্য অনুমোদিত Admin session দিয়ে দেখা হচ্ছে।</p><a class="btn" href="admin.html?section=students">Admin Panel-এ ফিরুন</a></div>';
+      host.innerHTML = '<div class="card gold-edge"><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">' + (photo ? '<img class="avatar" src="' + esc(photo) + '" alt="Student photo">' : '') + '<div><h2>' + esc(student.full_name || 'শিক্ষার্থী') + '</h2><p>Student ID: <b>' + esc(student.student_id || id) + '</b></p><span class="tag">Admin View</span></div></div><div class="grid2" style="margin-top:18px">' + row('পূর্ণ নাম', student.full_name) + row('মোবাইল নম্বর', student.phone) + row('পিতার নাম', student.father_name) + row('মাতার নাম', student.mother_name) + row('কোর্স', student.course) + row('শাখা', student.branch) + row('আবেদনের অবস্থা', student.status) + row('আবেদনের তারিখ', student.created_at ? new Date(student.created_at).toLocaleDateString('bn-BD') : '') + '</div><p class="muted">এই তথ্য অনুমোদিত Admin session দিয়ে দেখা হচ্ছে।</p><a class="btn" href="admin.html?section=students">Admin Panel-এ ফিরুন</a></div>';
     } catch (err) { if (host) host.innerHTML = '<div class="status error">' + esc(err.message || 'Student profile খোলা যায়নি।') + '</div><a class="btn outline" href="admin.html?section=students">Admin Panel-এ ফিরুন</a>'; }
   })();
 }
 
-/* ---------- admin ---------- */
+/* ============ 11. Admin: username + code via Edge Function ============ */
 const login = $('#admin-login-form');
 if (login) {
   const area = $('#admin-login-area'), panel = $('#admin-panel');
@@ -366,7 +394,7 @@ if (login) {
     if (error) { host.innerHTML = '<p class="status error">' + esc(error.message) + '</p>'; return; }
     host.innerHTML = '<div class="actions" style="margin:0 0 12px"><button class="btn outline" id="export-students" type="button">Excel/CSV ডাউনলোড</button></div><div style="overflow:auto"><table class="admin-table"><thead><tr><th>Student ID</th><th>নাম</th><th>মোবাইল</th><th>কোর্স / শাখা</th><th>তারিখ</th><th>অবস্থা</th><th></th></tr></thead><tbody>' +
       data.map(a => '<tr><td><b>' + esc(a.student_id || '—') + '</b><br><a href="student-profile.html?id=' + encodeURIComponent(a.student_id || '') + '&admin=1" target="_blank">প্রোফাইল</a></td><td>' + esc(a.full_name) + '</td><td>' + esc(a.phone) + '</td><td>' + esc(a.course) + '<br>' + esc(a.branch) + '</td><td>' + new Date(a.created_at).toLocaleDateString('bn-BD') + '</td><td><select data-status="' + a.id + '"><option value="approved" ' + (a.status === 'approved' ? 'selected' : '') + '>সক্রিয়</option><option value="pending" ' + (a.status === 'pending' ? 'selected' : '') + '>অপেক্ষমাণ</option><option value="rejected" ' + (a.status === 'rejected' ? 'selected' : '') + '>প্রত্যাখ্যাত</option><option value="blocked" ' + (a.status === 'blocked' ? 'selected' : '') + '>ব্লক করা</option></select></td><td><button class="btn ghost" data-personal="' + a.id + '" type="button">নোটিশ</button></td></tr>').join('') + '</tbody></table></div>';
-    $('#export-students').onclick = () => csv([['Student ID', 'Name', 'Phone', 'Course', 'Branch', 'Joined', 'Status'], ...data.map(a => [a.student_id, a.full_name, a.phone, a.course, a.branch, new Date(a.created_at).toLocaleDateString('en-CA'), a.status])], 'kazi-students.csv');
+    $('#export-students').onclick = () => toCsv([['Student ID', 'Name', 'Phone', 'Course', 'Branch', 'Joined', 'Status'], ...data.map(a => [a.student_id, a.full_name, a.phone, a.course, a.branch, new Date(a.created_at).toLocaleDateString('en-CA'), a.status])], 'kazi-students.csv');
     host.querySelectorAll('[data-status]').forEach(s => s.onchange = async () => { const { error } = await db.from('applications').update({ status: s.value }).eq('id', s.dataset.status); status(st, error ? error.message : (s.value === 'blocked' ? 'শিক্ষার্থী ব্লক করা হয়েছে।' : 'শিক্ষার্থীর অবস্থা আপডেট হয়েছে।'), !!error); });
     host.querySelectorAll('[data-personal]').forEach(b => b.onclick = async () => { const a = data.find(x => x.id === b.dataset.personal); const title = prompt(a.full_name + '-এর নোটিশের শিরোনাম লিখুন'); if (!title) return; const body = prompt('নোটিশের বিস্তারিত লিখুন'); if (!body) return; const { error } = await db.from('notices').insert([{ title, body, active: true, student_id: a.student_id }]); status(st, error ? error.message : 'শিক্ষার্থীর ব্যক্তিগত নোটিশ পাঠানো হয়েছে।', !!error); });
   }
@@ -518,8 +546,7 @@ if (login) {
   $('#admin-logout')?.addEventListener('click', async () => { await db.auth.signOut(); panel.classList.add('hidden'); area.classList.remove('hidden'); });
 }
 
-
-/* ---------- Our Approach: public text/links from site_content ---------- */
+/* ============ 12. Our Approach public text/links ============ */
 async function loadApproach() {
   if (!db) return;
   try {
@@ -539,11 +566,11 @@ async function loadApproach() {
 }
 loadApproach();
 
-/* ---------- contact / enquiry form -> WhatsApp ---------- */
+/* ============ 13. Contact / enquiry form -> WhatsApp ============ */
 const ef = $('#enquiry-form');
-if (ef) ef.addEventListener('submit', e => { e.preventDefault(); const d = Object.fromEntries(new FormData(ef)); window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent('KAZI IT AND INSTITUTE\n' + Object.entries(d).map(x => x[0] + ': ' + x[1]).join('\n')), '_blank', 'noopener'); });
+if (ef) ef.addEventListener('submit', e => { e.preventDefault(); const d = Object.fromEntries(new FormData(ef)); window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent('KAZI IT AND INSTITUTE\n' + Object.entries(d).map(x => x[0] + ': ' + x[1]).join('\n')), '_blank', 'noopener'); });
 
-/* ---------- branch cards ---------- */
+/* ============ 14. Branch cards ============ */
 $$('.branch-card').forEach((el, i) => {
   const b = C.BRANCHES?.[i]; if (!b) return;
   const name = el.querySelector('[data-branch-name]'), addr = el.querySelector('[data-branch-address]'), map = el.querySelector('iframe');

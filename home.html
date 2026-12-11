@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="bn" data-theme="light">
+<html lang="bn" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>হোম | KAZI IT AND INSTITUTE</title>
 <meta name="description" content="KAZI IT AND INSTITUTE — কম্পিউটার প্রশিক্ষণ, অনলাইন ভর্তি, Student Portal ও অনলাইন ক্লাস।">
-<meta name="theme-color" content="#2f6bff">
+<meta name="theme-color" content="#0e100f">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -16,67 +16,86 @@
 </head>
 <body>
 <div id="progress"></div>
+<div class="topstrip"><div class="wrap"><span>KAZI IT AND INSTITUTE — হাতে-কলমে কম্পিউটার প্রশিক্ষণ</span><span>WhatsApp: <a data-whatsapp href="https://wa.me/8801701090350">01701-090350</a></span></div></div>
 <header class="site"><div class="nav">
-<a class="brand" href="home.html"><img src="logo.svg" alt="KAZI IT logo"><span>KAZI IT<small>AND INSTITUTE</small></span></a>
-<button id="menu" class="icon-btn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-<nav class="links" id="links"><a href="home.html" class="active">Home</a><a href="about.html">About</a><a href="courses.html">কোর্সসমূহ</a><a href="apply.html">ভর্তি</a><a href="notices.html">নোটিশ</a><a href="gallery.html">গ্যালারি</a><a href="contact.html">যোগাযোগ</a>
+<a class="brand" href="home.html"><img src="logo.svg" alt="KAZI IT logo"><span class="word">KAZI IT<small>AND INSTITUTE</small></span></a>
+<button id="menu" class="icon-btn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav class="links" id="links">
+<a href="home.html" class="active">Home</a>
+<a href="about.html">About</a>
+<a href="courses.html">কোর্সসমূহ</a>
+<a href="apply.html">ভর্তি</a>
+<a href="notices.html">নোটিশ</a>
+<a href="gallery.html">গ্যালারি</a>
+<a href="contact.html">যোগাযোগ</a>
 <a href="student-login.html">Student Portal</a>
 <a href="admin.html">Admin</a>
-<button id="theme-toggle" class="icon-btn" type="button">Dark mode</button>
+<a class="cta-nav" href="apply.html">ভর্তি হোন</a>
+<button id="theme-toggle" class="icon-btn" type="button">Light mode</button>
 </nav></div></header>
 <div class="ticker"><span id="ticker-text">KAZI IT AND INSTITUTE — ভর্তি চলছে।</span></div>
 <main>
 <section class="hero"><div class="wrap">
+<div class="rule"></div>
 <div class="kicker">KAZI IT AND INSTITUTE</div>
-<h1 data-site-key="hero_title">শিখুন। অনুশীলন করুন। ব্যবহার করুন।</h1>
+<h1 data-site-key="hero_title">শিখুন। অনুশীলন করুন।<br><span class="gold">ব্যবহার করুন।</span></h1>
 <p class="lead" data-site-key="hero_tagline">হাতে-কলমে কম্পিউটার প্রশিক্ষণ — আপনার দক্ষতাই আপনার ভবিষ্যৎ।</p>
 <p class="muted" data-site-key="hero_description">KAZI IT AND INSTITUTE-এ আমরা কম্পিউটার ফান্ডামেন্টাল থেকে ওয়েব ডিজাইন পর্যন্ত প্রতিটি কোর্সে ব্যবহারিক অনুশীলনের উপর গুরুত্ব দিই।</p>
 <div class="actions"><a class="btn" href="apply.html">এখনই ভর্তি আবেদন করুন</a><a class="btn outline" href="courses.html">সব কোর্স দেখুন</a><a class="btn ghost" data-whatsapp href="https://wa.me/8801701090350">WhatsApp: 01701-090350</a></div>
+<div class="hero-stats">
+<div><b>৬+</b><span>ব্যবহারিক কোর্স</span></div>
+<div><b>২</b><span>টি শাখা</span></div>
+<div><b>২৪/৭</b><span>Student Portal</span></div>
+<div><b>১:১</b><span>WhatsApp সহায়তা</span></div>
+</div>
+<div class="showcase">
+<div class="showcase-head"><div><p class="sec-label">Course Showcase</p><h2 data-site-key="courses_heading">আমাদের কোর্সসমূহ</h2></div><a class="btn outline" href="courses.html">সব কোর্স দেখুন</a></div>
+<p class="muted" data-site-key="courses_description">আপনার লক্ষ্য অনুযায়ী কোর্স বেছে নিন — ডানদিকে স্ক্রল করে আরও দেখুন।</p>
+<div class="showcase-rail" id="homepage-courses"></div>
+</div>
 </div></section>
 <div class="wrap"><div class="banner-strip" id="public-banners"></div></div>
-<section class="block reveal"><div class="wrap"><div class="card">
+<section class="block"><div class="wrap"><div class="card gold-edge reveal">
+<p class="sec-label">Next Class</p>
 <h2>পরবর্তী অনলাইন ক্লাস</h2>
 <div id="class-countdown"><p class="muted">ক্লাসের সময়সূচি লোড হচ্ছে…</p></div>
 </div></div></section>
-<section class="block"><div class="wrap">
-<h2 data-site-key="courses_heading">আমাদের কোর্সসমূহ</h2>
-<p class="muted" data-site-key="courses_description">আপনার লক্ষ্য অনুযায়ী কোর্স বেছে নিন।</p>
-<div class="course-grid" id="homepage-courses"></div>
-<div class="actions"><a class="btn outline" href="courses.html">সব কোর্স দেখুন</a></div>
-</div></section>
-
 <section class="block reveal"><div class="wrap">
-<h2 data-site-key="approach_title">Our Approach — Learn it. Practice it. Use it.</h2>
+<p class="sec-label">Our Approach</p>
+<h2 data-site-key="approach_title">Learn it. Practice it. Use it.</h2>
 <p class="muted" data-site-key="approach_description">আমরা বিশ্বাস করি, শেখা তখনই কাজে আসে যখন তা হাতে-কলমে অনুশীলন করা হয়।</p>
 <div class="grid4">
-<div class="card" data-approach-item="1"><h3 data-ap-title>Clear Lessons</h3><p data-ap-desc>সহজ ব্যাখ্যা</p><a href="about.html">আরও জানুন</a></div>
-<div class="card" data-approach-item="2"><h3 data-ap-title>Practical Tasks</h3><p data-ap-desc>বাস্তব অনুশীলন</p><a href="courses.html">কোর্স দেখুন</a></div>
-<div class="card" data-approach-item="3"><h3 data-ap-title>Skill Development</h3><p data-ap-desc>দক্ষতা উন্নয়ন</p><a href="apply.html">ভর্তি হোন</a></div>
-<div class="card" data-approach-item="4"><h3 data-ap-title>Guided Learning</h3><p data-ap-desc>ধাপে ধাপে শেখা</p><a href="student-login.html">Student Portal</a></div>
+<div class="card gold-edge" data-approach-item="1"><h3 data-ap-title>Clear Lessons</h3><p data-ap-desc>সহজ ব্যাখ্যা</p><a href="about.html">আরও জানুন</a></div>
+<div class="card gold-edge" data-approach-item="2"><h3 data-ap-title>Practical Tasks</h3><p data-ap-desc>বাস্তব অনুশীলন</p><a href="courses.html">কোর্স দেখুন</a></div>
+<div class="card gold-edge" data-approach-item="3"><h3 data-ap-title>Skill Development</h3><p data-ap-desc>দক্ষতা উন্নয়ন</p><a href="apply.html">ভর্তি হোন</a></div>
+<div class="card gold-edge" data-approach-item="4"><h3 data-ap-title>Guided Learning</h3><p data-ap-desc>ধাপে ধাপে শেখা</p><a href="student-login.html">Student Portal</a></div>
 </div>
-<img id="approach-image" class="hidden" src="" alt="Our Approach" style="border-radius:18px;margin-top:18px">
+<img id="approach-image" class="hidden" src="" alt="Our Approach" style="border-radius:14px;margin-top:18px">
 <div class="actions"><a class="btn" data-approach-button href="about.html">আমাদের সম্পর্কে</a></div>
 </div></section>
-<section class="block reveal"><div class="wrap">
+<section class="block alt reveal"><div class="wrap">
+<p class="sec-label">Why Choose Us</p>
 <h2 data-site-key="why_title">Why Choose Us</h2>
 <p class="muted" data-site-key="why_description">অভিজ্ঞ প্রশিক্ষক, ব্যবহারিক ক্লাস, আর শিক্ষার্থীদের নিজস্ব Student Portal — সব এক জায়গায়।</p>
 <div class="grid3">
-<div class="card"><h3>ব্যবহারিক শেখা</h3><p>প্রতিটি ক্লাসে হাতে-কলমে কাজের অনুশীলন।</p></div>
-<div class="card"><h3>Student Portal</h3><p>Student ID ও মোবাইল নম্বর দিয়ে নিজের কোর্স ও অনলাইন ক্লাস দেখুন।</p></div>
-<div class="card"><h3>সহজ যোগাযোগ</h3><p>WhatsApp-এ সরাসরি প্রশ্ন করুন — 01701-090350।</p></div>
+<div class="card gold-edge"><h3>ব্যবহারিক শেখা</h3><p>প্রতিটি ক্লাসে হাতে-কলমে কাজের অনুশীলন।</p></div>
+<div class="card gold-edge"><h3>Student Portal</h3><p>Student ID ও মোবাইল নম্বর দিয়ে নিজের কোর্স ও অনলাইন ক্লাস দেখুন।</p></div>
+<div class="card gold-edge"><h3>সহজ যোগাযোগ</h3><p>WhatsApp-এ সরাসরি প্রশ্ন করুন — 01701-090350।</p></div>
 </div></div></section>
 <section class="block reveal"><div class="wrap">
+<p class="sec-label">About Us</p>
 <h2>About Us</h2>
 <p data-site-key="about_intro">KAZI IT AND INSTITUTE একটি কম্পিউটার প্রশিক্ষণ প্রতিষ্ঠান। আমাদের লক্ষ্য — প্রতিটি শিক্ষার্থীকে বাস্তব দক্ষতায় দক্ষ করে তোলা।</p>
 <div class="actions"><a class="btn outline" href="about.html">আরও জানুন</a></div>
-</div></section></main>
+</div></section>
+</main>
 <footer class="site"><div class="wrap"><div class="cols">
 <div><h3>KAZI IT AND INSTITUTE</h3><p class="muted">হাতে-কলমে কম্পিউটার প্রশিক্ষণ — শিখুন, অনুশীলন করুন, ব্যবহার করুন।</p></div>
-<div><h4>দ্রুত লিংক</h4><p><a href="courses.html">সব কোর্স</a><br><a href="apply.html">ভর্তি আবেদন</a><br><a href="notices.html">নোটিশ</a><br><a href="student-login.html">Student Portal</a></p></div>
+<div><h4>দ্রুত লিংক</h4><p><a href="courses.html">সব কোর্স</a><br><a href="apply.html">ভর্তি আবেদন</a><br><a href="notices.html">নোটিশ</a><br><a href="student-login.html">Student Portal</a><br><a href="admin.html">Admin Panel</a></p></div>
 <div><h4>যোগাযোগ</h4><p>WhatsApp: <a data-whatsapp href="https://wa.me/8801701090350">01701-090350</a><br><a href="https://www.facebook.com/share/1FeEdoq6AP/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook পেজ</a><br><a href="install-app.html">অ্যাপ ইনস্টল করুন</a></p></div>
 </div><p class="muted">© <span id="year"></span> KAZI IT AND INSTITUTE। সর্বস্বত্ব সংরক্ষিত।</p></div></footer>
-<a id="wa-float" data-whatsapp href="https://wa.me/8801701090350"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.2 14.2c-.2.7-1.3 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.4 0 .1 0 .7-.2 1.1z"/></svg> WhatsApp</a>
-<button id="to-top" type="button" style="display:none" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<a id="wa-float" data-whatsapp href="https://wa.me/8801701090350"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.2 14.2c-.2.7-1.3 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.4 0 .1 0 .7-.2 1.1z"/></svg> WhatsApp</a>
+<button id="to-top" type="button" style="display:none" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <div id="install-bar" class="hidden"><span>অ্যাপ হিসেবে ইনস্টল করুন — হোম স্ক্রিন থেকে এক ক্লিকে খুলবে।</span><button class="btn" id="install-now" type="button">ইনস্টল</button><button class="btn ghost" id="install-later" type="button">পরে</button></div>
 <div id="toast" class="status hidden" style="position:fixed;left:50%;transform:translateX(-50%);bottom:80px;z-index:96"></div>
 <div id="compare-tray" class="compare-tray hidden"></div>

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="bn" data-theme="light">
+<html lang="bn" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>সব কোর্স | KAZI IT AND INSTITUTE</title>
+<title>কোর্সসমূহ | KAZI IT AND INSTITUTE</title>
 <meta name="description" content="KAZI IT AND INSTITUTE — কম্পিউটার প্রশিক্ষণ, অনলাইন ভর্তি, Student Portal ও অনলাইন ক্লাস।">
-<meta name="theme-color" content="#2f6bff">
+<meta name="theme-color" content="#0e100f">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -16,37 +16,43 @@
 </head>
 <body>
 <div id="progress"></div>
+<div class="topstrip"><div class="wrap"><span>KAZI IT AND INSTITUTE — হাতে-কলমে কম্পিউটার প্রশিক্ষণ</span><span>WhatsApp: <a data-whatsapp href="https://wa.me/8801701090350">01701-090350</a></span></div></div>
 <header class="site"><div class="nav">
-<a class="brand" href="home.html"><img src="logo.svg" alt="KAZI IT logo"><span>KAZI IT<small>AND INSTITUTE</small></span></a>
-<button id="menu" class="icon-btn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-<nav class="links" id="links"><a href="home.html">Home</a><a href="about.html">About</a><a href="courses.html" class="active">কোর্সসমূহ</a><a href="apply.html">ভর্তি</a><a href="notices.html">নোটিশ</a><a href="gallery.html">গ্যালারি</a><a href="contact.html">যোগাযোগ</a>
+<a class="brand" href="home.html"><img src="logo.svg" alt="KAZI IT logo"><span class="word">KAZI IT<small>AND INSTITUTE</small></span></a>
+<button id="menu" class="icon-btn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav class="links" id="links">
+<a href="home.html">Home</a>
+<a href="about.html">About</a>
+<a href="courses.html" class="active">কোর্সসমূহ</a>
+<a href="apply.html">ভর্তি</a>
+<a href="notices.html">নোটিশ</a>
+<a href="gallery.html">গ্যালারি</a>
+<a href="contact.html">যোগাযোগ</a>
 <a href="student-login.html">Student Portal</a>
 <a href="admin.html">Admin</a>
-<button id="theme-toggle" class="icon-btn" type="button">Dark mode</button>
+<a class="cta-nav" href="apply.html">ভর্তি হোন</a>
+<button id="theme-toggle" class="icon-btn" type="button">Light mode</button>
 </nav></div></header>
 <div class="ticker"><span id="ticker-text">KAZI IT AND INSTITUTE — ভর্তি চলছে।</span></div>
 <main>
-<section class="block"><div class="wrap">
-<div class="kicker">Courses</div>
-<h1 data-site-key="courses_heading">সব কোর্স</h1>
-<p class="muted" data-site-key="courses_description">খুঁজুন, ফিল্টার করুন, তুলনা করুন — তারপর ভর্তি আবেদন করুন।</p>
-<div class="toolbar card">
-<input id="course-search" type="search" placeholder="কোর্স খুঁজুন… (যেমন: গ্রাফিক ডিজাইন)">
-<select id="filter-fee"><option value="all">সব ফি</option><option value="অফিস থেকে নিশ্চিত করুন">অফিস থেকে নিশ্চিত করুন</option></select>
-<select id="filter-duration"><option value="all">সব সময়কাল</option><option value="ব্যাচ অনুযায়ী নিশ্চিত করুন">ব্যাচ অনুযায়ী</option></select>
-<select id="sort-courses"><option value="default">সাজান: ডিফল্ট</option><option value="name">নাম (A–Z)</option><option value="fee">ফি (কম থেকে বেশি)</option></select>
+<section class="page-head"><div class="wrap"><div class="rule"></div><div class="kicker">Courses</div><h1>সব কোর্স</h1><p class="muted">খুঁজুন, ফিল্টার করুন, তুলনা করুন — তারপর ভর্তি আবেদন করুন।</p></div></section><section class="block" style="padding-top:24px"><div class="wrap">
+<div class="toolbar">
+<input id="course-search" type="search" placeholder="কোর্স খুঁজুন…" aria-label="কোর্স খুঁজুন">
+<select id="filter-fee" aria-label="ফি অনুযায়ী ফিল্টার"><option value="all">সব ফি</option><option value="অফিস থেকে নিশ্চিত করুন">অফিস থেকে নিশ্চিত করুন</option><option value="৳">টাকায় ফি দেওয়া আছে</option></select>
+<select id="filter-duration" aria-label="সময়কাল অনুযায়ী ফিল্টার"><option value="all">সব সময়কাল</option><option value="ব্যাচ অনুযায়ী নিশ্চিত করুন">ব্যাচ অনুযায়ী</option><option value="মাস">মাস অনুযায়ী</option></select>
+<select id="sort-courses" aria-label="সাজান"><option value="default">সাজান: ডিফল্ট</option><option value="name">নাম (অ–হ)</option><option value="fee">ফি (কম > বেশি)</option></select>
 </div>
 <p class="muted" id="course-count"></p>
 <div class="course-grid" id="public-courses"></div>
-<p class="muted">ফি ও সময়কাল অফিস থেকে নিশ্চিত করুন — Admin Dashboard থেকে বাস্তব মান বসালে এখানেই আপডেট হবে।</p>
-</div></section></main>
+</div></section>
+</main>
 <footer class="site"><div class="wrap"><div class="cols">
 <div><h3>KAZI IT AND INSTITUTE</h3><p class="muted">হাতে-কলমে কম্পিউটার প্রশিক্ষণ — শিখুন, অনুশীলন করুন, ব্যবহার করুন।</p></div>
-<div><h4>দ্রুত লিংক</h4><p><a href="courses.html">সব কোর্স</a><br><a href="apply.html">ভর্তি আবেদন</a><br><a href="notices.html">নোটিশ</a><br><a href="student-login.html">Student Portal</a></p></div>
+<div><h4>দ্রুত লিংক</h4><p><a href="courses.html">সব কোর্স</a><br><a href="apply.html">ভর্তি আবেদন</a><br><a href="notices.html">নোটিশ</a><br><a href="student-login.html">Student Portal</a><br><a href="admin.html">Admin Panel</a></p></div>
 <div><h4>যোগাযোগ</h4><p>WhatsApp: <a data-whatsapp href="https://wa.me/8801701090350">01701-090350</a><br><a href="https://www.facebook.com/share/1FeEdoq6AP/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook পেজ</a><br><a href="install-app.html">অ্যাপ ইনস্টল করুন</a></p></div>
 </div><p class="muted">© <span id="year"></span> KAZI IT AND INSTITUTE। সর্বস্বত্ব সংরক্ষিত।</p></div></footer>
-<a id="wa-float" data-whatsapp href="https://wa.me/8801701090350"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.2 14.2c-.2.7-1.3 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.4 0 .1 0 .7-.2 1.1z"/></svg> WhatsApp</a>
-<button id="to-top" type="button" style="display:none" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<a id="wa-float" data-whatsapp href="https://wa.me/8801701090350"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.2 14.2c-.2.7-1.3 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.4 0 .1 0 .7-.2 1.1z"/></svg> WhatsApp</a>
+<button id="to-top" type="button" style="display:none" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <div id="install-bar" class="hidden"><span>অ্যাপ হিসেবে ইনস্টল করুন — হোম স্ক্রিন থেকে এক ক্লিকে খুলবে।</span><button class="btn" id="install-now" type="button">ইনস্টল</button><button class="btn ghost" id="install-later" type="button">পরে</button></div>
 <div id="toast" class="status hidden" style="position:fixed;left:50%;transform:translateX(-50%);bottom:80px;z-index:96"></div>
 <div id="compare-tray" class="compare-tray hidden"></div>
