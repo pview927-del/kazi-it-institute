@@ -1,109 +1,80 @@
-# KAZI IT AND INSTITUTE — Setup Guide (সেটআপ নির্দেশনা)
+# KAZI IT AND INSTITUTE — নতুন ওয়েবসাইট: Setup Guide (সেটআপ নির্দেশনা)
 
-This guide is the single source of truth after the 2026-11-29 consolidation.
-The site is plain HTML/CSS/JS on GitHub Pages + Supabase. It is **not** a
-React/Vite project, and there is no build step: `home.html` is the entry page,
-`index.html` redirects to it.
+এটি **সম্পূর্ণ নতুন** ওয়েবসাইট (`~/workspace/projects/kazi-it-new-2026`), নতুন ডিজাইন ও নতুন কোড সংগঠন।
+প্রযুক্তি: plain HTML/CSS/JS + Supabase, GitHub Pages। React/Vite নয়, কোনো build step নেই — `home.html` প্রবেশ পাতা, `index.html` সেখানে redirect করে।
 
-## 1. Database setup — run these two files, in this order, once
+## 1. Database setup — এই দুটি ফাইল, এই ক্রমে, একবার চালান
 
-In **Supabase Dashboard → SQL Editor → New query**:
+**Supabase Dashboard → SQL Editor → New query:**
 
-1. Paste and run all of `supabase/00-complete-migration.sql`
-2. Paste and run all of `supabase/01-seed-courses.sql`
+1. `supabase/00-complete-migration.sql`-এর সম্পূর্ণ বিষয়বস্তু paste করে Run করুন
+2. `supabase/01-seed-courses.sql`-এর সম্পূর্ণ বিষয়বস্তু paste করে Run করুন
 
-That is all. Do **not** run the old separate SQL files afterwards
-(`supabase-setup.sql`, `supabase-upgrade.sql`, `student-photo-setup.sql`, …).
-They contain older, conflicting definitions — running `student-photo-setup.sql`
-again, for example, replaces `student_portal_lookup` with a version missing
-columns the portal needs. This was the root cause of:
+এই migration-ই তৈরি করে: `courses`, `applications`, `enrollments`, `profiles`, `notices`, `banners`, `photo_album`, `site_content`, `classes` টেবিল; `submit_kazi_application`, `student_portal_lookup`, `student_portal_save_photo`, `student_my_classes` ফাংশন; `site-assets`, `site-banners`, `site-album`, `student-photos` বাকেট (৫ MB সীমা) ও RLS policy। পুরোনো আলাদা SQL ফাইলগুলো (`supabase-setup.sql` ইত্যাদি) এর পরে চালাবেন না — সেগুলোতে পুরোনো, পরস্পরবিরোধী সংজ্ঞা আছে।
 
-- `relation public.profiles does not exist` — `profiles` is created by the migration; the admin profile row must also exist (see §2).
-- `Bucket not found` — buckets are created only by SQL. The migration creates `site-assets`, `site-banners`, `site-album`, `student-photos`, all with a 5 MB limit.
-- `Invalid login credentials` / admin login failing — see §2 and §3.
-- Student login/redirect problems — there is now exactly **one** definition each of `submit_kazi_application`, `student_portal_lookup`, `student_portal_save_photo`, and the new `student_my_classes`.
+## 2. প্রথম Admin সেটআপ
 
-What the migration adds beyond the old files:
-
-- `enrollments` table — auto-created when a student registers for a course that exists in `courses`.
-- `classes` table — per-course online classes. Zoom URLs are **never** publicly readable; they are returned only by `student_my_classes(Student ID, phone)` after an enrollment check.
-- Blocked students (`status='blocked'`) can no longer log in to the portal.
-- A one-line cleanup that fixes the live course whose slug was `Microsoft Excel ` (spaces/capitals) to `microsoft-excel`.
-
-## 2. First admin setup
-
-1. **Supabase Dashboard → Authentication → Users → Add user** — create one user with an email and a strong password. This email is *only* an internal auth account; it is never shown on the website. The admin login page asks for **Username + Code**, as requested.
-2. Copy that user's **UUID** and run in SQL Editor (replace the UUID):
+1. **Supabase Dashboard → Authentication → Users → Add user** — একটি email ও শক্তিশালী password দিয়ে user তৈরি করুন। এই email শুধু internal auth অ্যাকাউন্ট; ওয়েবসাইটে কখনো দেখানো হয় না। Admin লগইন পেজে **Username + Code** চাওয়া হয়।
+2. সেই user-এর **UUID** কপি করে SQL Editor-এ চালান (UUID বসিয়ে):
    ```sql
    insert into public.profiles (id, role) values ('PASTE_UUID_HERE', 'admin')
    on conflict (id) do update set role = 'admin';
    ```
-   Skipping this step is what causes "Admin permission নেই" after login.
-3. Deploy the Edge Functions and set secrets (§3).
+   এই ধাপ না করলে লগইনের পর "Admin permission নেই" দেখাবে।
+3. Edge Function deploy ও secret সেট করুন (§3)।
 
-## 3. Edge Functions (admin login + push notifications)
+## 3. Edge Functions (admin login + push notification)
 
-The repo contains `supabase/functions/kazi-admin-login` and
-`supabase/functions/send-notification`. Deploy them with the Supabase CLI
-(from a computer where you are logged in to your Supabase account):
+রিপোতে আছে `supabase/functions/kazi-admin-login` ও `supabase/functions/send-notification`। Supabase CLI দিয়ে deploy করুন:
 
 ```bash
 supabase functions deploy kazi-admin-login
 supabase functions deploy send-notification
 ```
 
-Set these **secrets** (Dashboard → Edge Functions → Secrets, or
-`supabase secrets set NAME=value`). Never put these values in GitHub code:
+Secrets (Dashboard → Edge Functions → Secrets, বা `supabase secrets set NAME=value`) — কখনো GitHub কোডে বসাবেন না:
 
-| Secret | Used by | Meaning |
+| Secret | ব্যবহৃত হয় | অর্থ |
 |---|---|---|
-| `KAZI_ADMIN_USERNAME` | kazi-admin-login | The username typed on admin.html |
-| `KAZI_ADMIN_CODE` | kazi-admin-login | The code typed on admin.html (choose a new one) |
-| `KAZI_ADMIN_AUTH_EMAIL` | kazi-admin-login | The email of the auth user created in §2 |
-| `VAPID_PUBLIC_KEY` | send-notification | Web Push public key; also paste it into `config.js` as `VAPID_PUBLIC_KEY` |
-| `VAPID_PRIVATE_KEY` | send-notification | Web Push private key (secret) |
-| `VAPID_SUBJECT` | send-notification | e.g. `mailto:your-email@example.com` |
+| `KAZI_ADMIN_USERNAME` | kazi-admin-login | admin.html-এ টাইপ করা username |
+| `KAZI_ADMIN_CODE` | kazi-admin-login | admin.html-এ টাইপ করা code |
+| `KAZI_ADMIN_AUTH_EMAIL` | kazi-admin-login | §2-এ তৈরি auth user-এর email |
+| `VAPID_PUBLIC_KEY` | send-notification | Web Push public key; `config.js`-এ `VAPID_PUBLIC_KEY` হিসেবেও বসান |
+| `VAPID_PRIVATE_KEY` | send-notification | Web Push private key (গোপন) |
+| `VAPID_SUBJECT` | send-notification | যেমন `mailto:your-email@example.com` |
 
-`SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are
-provided to Edge Functions automatically by Supabase — the service-role key
-must stay server-side only, never in `config.js` or any web page.
+`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` Edge Function-এ Supabase নিজেই দেয় — service-role key শুধু সার্ভারে থাকবে, `config.js` বা কোনো ওয়েব পেজে নয়।
 
-If `kazi-admin-login` is not deployed or its secrets are missing, admin login
-fails with a server-configuration error — that is expected behaviour, not a
-website bug.
+`kazi-admin-login` deploy না করলে বা secret না থাকলে admin login সার্ভার-কনফিগারেশন এররে ব্যর্থ হবে — এটি প্রত্যাশিত আচরণ, ওয়েবসাইটের বাগ নয়।
 
 ## 4. Deployment (GitHub Pages)
 
-1. Push this repo to GitHub (branch `main`).
-2. **GitHub → Settings → Pages → Deploy from a branch → `main` / `(root)` → Save.**
-3. Site URL: https://pview927-del.github.io/kazi-it-institute/home.html
-4. After pushing, hard-refresh (Ctrl+F5) — the service worker cache is now `kazi-it-pwa-v2`.
+1. এই ফোল্ডারের内容 নতুন GitHub repo-তে push করুন (branch `main`)। **এই কাজটি আমি করিনি — আপনিই করবেন।**
+2. **GitHub → Settings → Pages → Deploy from a branch → `main` / `(root)` → Save।**
+3. সাইট URL হবে: `https://pview927-del.github.io/<repo-name>/home.html` (repo-র নাম `kazi-it-institute` হলে আগের URL-ই থাকবে)।
+4. Push-এর পর hard-refresh (Ctrl+F5) — service worker cache এখন `kazi-it-new-v1`।
 
-`config.js` already contains the correct Supabase project URL and the public
-publishable key, and the official WhatsApp number `8801701090350`.
+`config.js`-এ সঠিক Supabase project URL ও public publishable key দেওয়া আছে, আর অফিসিয়াল WhatsApp নম্বর `8801701090350`।
 
-## 5. How things work now
+## 5. নতুন সাইটে যা যা আছে
 
-- **Courses:** Admin Dashboard → Course Management adds/edits/deletes courses (name EN/BN, fee, duration, description, **curriculum**, image up to 5 MB, publish/unpublish). Changes appear on Home and Courses automatically. The six established courses are built into the site as a fallback catalogue and are **merged by slug** with database courses, so nothing is ever duplicated and the homepage is never empty. The old separate course pages (`microsoft-office.html`, etc.) now redirect to the single dynamic details page — old links keep working.
-- **Student registration:** `apply.html` → database creates a Student ID like `KII-2026-000123`, shown on screen with a **Copy** button and a reminder to save it. No email/password is needed, and no manual approval is needed to use the ID. Registration also creates an enrollment for the chosen course.
-- **Student Portal:** Login with **Student ID + mobile number** only. Students see their profile, photo upload (JPG/PNG/WebP, max 5 MB), notices meant for them, and **only their enrolled courses' classes/Zoom links**.
-- **Admin Dashboard:** Overview totals (students, enrolled, courses, recent registrations), student search table with block/unblock, course management, notices, homepage banners (circular-style banner cards on mobile are kept from the existing design), photo album with pin (max 2), homepage text, **Our Approach — section title, description, image, button text/link and all 4 items**, logo, About Us, and **Class Management** (per-course Zoom link, schedule, passcode).
-- **Contact:** New `contact.html` page (in every main menu) with the official WhatsApp button `https://wa.me/8801701090350` and a message form that opens WhatsApp. A floating WhatsApp button is on the homepage. No address or fee was invented anywhere.
-- **PWA:** One main manifest plus student/admin manifests, all with proper 192/512 PNG icons, apple-touch icon, service worker v2 with offline fallback to the homepage.
+- **Home:** glass ডিজাইন, notice ticker, প্রচার ব্যানার (ক্লিকযোগ্য লিংকসহ), পরবর্তী ক্লাসের countdown, কোর্স, Our Approach, Why Choose Us, About, dark/light mode, WhatsApp floating বাটন, install prompt, back-to-top, scroll progress।
+- **Courses:** ২ কলাম কার্ড, সার্চ + ফি/সময়কাল ফিল্টার + সর্ট, কোর্স তুলনা (সর্বোচ্চ ৩টি), বিস্তারিত পেজ।
+- **Admission:** অনলাইন ফর্ম → ডাটাবেস থেকে Student ID তৈরি (যেমন `KII-2026-000123`), Copy বাটন।
+- **Student Portal:** শুধু Student ID + মোবাইল নম্বর দিয়ে লগইন; প্রোফাইল, ছবি আপলোড (সর্বোচ্চ ৫ MB), শেখার অগ্রগতি, শুধু নিজের কোর্সের Zoom ক্লাস, ব্যক্তিগত নোটিশ।
+- **Admin:** Username + Code (পাসওয়ার্ডযুক্ত) লগইন; Overview, শিক্ষার্থী তালিকা + Block/Unblock + CSV, কোর্স CRUD + Active/Inactive, নোটিশ, ব্যানার, অ্যালবাম (Pin সর্বোচ্চ ২), Zoom ক্লাস, হোমপেজ/About/Our Approach/Logo সম্পাদনা।
+- **PWA:** মূল manifest + student/admin আলাদা manifest, 192/512 PNG আইকন, service worker v1, offline-এ হোমপেজ।
+- **নিরাপত্তা:** শিক্ষার্থী শুধু নিজের তথ্য দেখে — Zoom লিংক `student_my_classes` RPC-এর মাধ্যমে enrollment যাচাইয়ের পরই ফেরত আসে; Blocked শিক্ষার্থী লগইন করতে পারে না।
 
-## 6. Known live-data items only you can fix (in Supabase)
+## 6. শুধু আপনিই ঠিক করতে পারবেন (Supabase-এর live data)
 
-These are data in your live database, not code — I have no admin access to
-your Supabase project, so I did not change them:
+1. `site_content`-এর About মানগুলোতে পুরোনো test লেখা (`about_title = "hh"` ইত্যাদি) থাকতে পারে — Admin Dashboard → About Us থেকে আসল লেখা বসান, অথবা SQL Editor থেকে ওই row গুলো মুছে দিন, তাহলে পেজের built-in আসল লেখা দেখাবে।
+2. Live ডাটাবেসে কোর্স কম থাকতে পারে — §1-এর seed চালালে ৬টি প্রতিষ্ঠিত কোর্স যোগ হবে; ততক্ষণ ওয়েবসাইটের fallback ক্যাটালগ ৬টি কোর্সই দেখাবে।
+3. About/Approach লিংকগুলো যাচাই করে নিন — Admin Dashboard → Our Approach থেকে বদলানো যায়।
 
-1. `site_content` About values currently contain test text (`about_title = "hh"`, `about_intro = "ghghb"`, …). Because the About page displays `site_content` values, the live About page will show that test text. Fix it in **Admin Dashboard → About Us** by typing the real text, or delete those rows in SQL Editor so the page's built-in real text is used.
-2. The live database currently has only **1 course** (Microsoft Excel Mastery). Running §1 step 2 (seed) adds the other six; the website fallback already displays all six in the meantime.
-3. All four Approach links in the live database currently point to the same YouTube Shorts URL. Change them in **Admin Dashboard → Our Approach** if they should go elsewhere.
+## 7. লোকাল টেস্ট (এই বিল্ডে যা যাচাই করা হয়েছে)
 
-## 7. Tested (2026-11-29, local + live read-only checks)
-
-- `app.js` and `service-worker.js` pass Node syntax checks.
-- All pages serve HTTP 200 from a local static server; every local `.html` link on every page points to a file that exists; all `wa.me` links use `8801701090350`; all manifests are valid JSON and every icon file exists.
-- Course merge logic unit-tested: 6 built-in + live Excel course + a DB Microsoft Office course merge to **7 unique courses, no duplicates**, DB values win, and `Microsoft Excel ` normalises to slug `microsoft-excel`.
-- Live Supabase (read-only, public key): `courses`, `site_content`, `notices` queries return 200; `student_portal_lookup` exists and returns correctly.
-- **Not yet testable until you run §1:** `student_my_classes` currently returns 404 on the live project (function does not exist there yet) — after the migration it will exist. Full student registration, admin login, image upload and Zoom-access flows must be re-tested on the live site after the migration + Edge Function deployment, because they need your Supabase admin credentials, which I do not have.
+- `app.js` ও `service-worker.js` Node syntax check পাস।
+- লোকাল HTTP সার্ভারে সব পেজ HTTP 200; প্রতিটি পেজের সব local `.html` লিংক বিদ্যমান ফাইলের দিকে যায়; সব `wa.me` লিংক `8801701090350` ব্যবহার করে; manifest গুলো valid JSON ও আইকন ফাইল বিদ্যমান।
+- কোনো ফাইলে emoji অক্ষর নেই (SVG আইকন ব্যবহার করা হয়েছে)।
+- **লাইভে পুনরায় যাচাই করতে হবে (§1–§3 শেষ হলে):** Student ID তৈরি, Student Portal লগইন, ছবি আপলোড, Admin লগইন, Zoom ক্লাস — এগুলো আপনার Supabase admin credential ছাড়া পরীক্ষা করা যায় না, তাই live সাইটে migration + Edge Function deploy-এর পর আবার পরীক্ষা করুন।

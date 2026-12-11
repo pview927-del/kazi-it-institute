@@ -1,1 +1,53 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="theme-color" content="#0071e3"><meta name="viewport" content="width=device-width,initial-scale=1"><title>কোর্সসমূহ | KAZI IT AND INSTITUTE</title><link rel="icon" href="logo.svg"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="style.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="theme3.css"></head><body><div class="top"><div class="wrap"><span><b>KAZI IT AND INSTITUTE</b></span><span>যোগাযোগ: 01701-090350</span></div></div><header class="nav"><div class="wrap navinner"><a class="brand" href="index.html"><img src="logo.svg"><span>KAZI IT<small>AND INSTITUTE</small></span></a><nav class="links" id="links"><a href="index.html">হোম</a><a href="about.html">আমাদের সম্পর্কে</a><a class="active" href="courses.html">কোর্সসমূহ</a><a href="notices.html">নোটিশ</a><a href="branches.html">শাখাসমূহ</a><a href="contact.html">যোগাযোগ</a><a href="online-class.html">অনলাইন ক্লাস</a><a href="student-login.html" class="panel-link student"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>Student Panel</a><a href="admin.html" class="panel-link admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.7-7 9-4-1.3-7-4.4-7-9V6l7-3z"/><path d="M9.3 11.8l2 2 3.4-3.8"/></svg>Admin Panel</a></nav><a class="btn nav-cta" href="apply.html">ভর্তি আবেদন ›</a><button class="menu" id="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header><main><section class="page-hero"><div class="wrap"><div class="breadcrumbs"><a href="index.html">হোম</a> / কোর্সসমূহ</div><h1>আমাদের কোর্সসমূহ</h1><p>প্রতিটি কোর্সের আলাদা পেজে শেখার বিষয়, ফি, সময়কাল ও ভর্তি শর্ত দেখুন।</p></div></section><section class="courses-bg"><div class="wrap"><div class="course-grid" id="public-courses"><p class="muted">কোর্স লোড হচ্ছে…</p></div><div class="notice-box" style="margin-top:20px">কোর্স ফি, সময়কাল ও শর্তের সঠিক তথ্য প্রতিষ্ঠান কর্তৃপক্ষের কাছ থেকে নিশ্চিত করে প্রকাশ করুন।</div></div></section></main><footer class="footer"><div class="wrap"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="index.html"><img src="logo.svg"><span style="color:white">KAZI IT<small>AND INSTITUTE</small></span></a><p>দক্ষতা শেখার মাধ্যমে নিজের সম্ভাবনাকে এগিয়ে নিন।</p></div><div class="footer-links"><h4>দ্রুত লিংক</h4><a href="about.html">আমাদের সম্পর্কে</a><a href="notices.html">নোটিশ</a><a href="branches.html">শাখাসমূহ</a></div><div class="footer-links"><h4>যোগাযোগ</h4><a href="apply.html">ভর্তি আবেদন</a><a href="student-login.html">Student Login</a><a href="https://wa.me/8801701090350">WhatsApp: 01701-090350</a></div></div><div class="footer-bottom">© <span id="year"></span> KAZI IT AND INSTITUTE</div></div></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("service-worker.js").catch(function(){})}</script><script src="theme3.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>সব কোর্স | KAZI IT AND INSTITUTE</title>
+<meta name="description" content="KAZI IT AND INSTITUTE — কম্পিউটার প্রশিক্ষণ, অনলাইন ভর্তি, Student Portal ও অনলাইন ক্লাস।">
+<meta name="theme-color" content="#2f6bff">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="progress"></div>
+<header class="site"><div class="nav">
+<a class="brand" href="home.html"><img src="logo.svg" alt="KAZI IT logo"><span>KAZI IT<small>AND INSTITUTE</small></span></a>
+<button id="menu" class="icon-btn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav class="links" id="links"><a href="home.html">Home</a><a href="about.html">About</a><a href="courses.html" class="active">কোর্সসমূহ</a><a href="apply.html">ভর্তি</a><a href="notices.html">নোটিশ</a><a href="gallery.html">গ্যালারি</a><a href="contact.html">যোগাযোগ</a>
+<a href="student-login.html">Student Portal</a>
+<a href="admin.html">Admin</a>
+<button id="theme-toggle" class="icon-btn" type="button">Dark mode</button>
+</nav></div></header>
+<div class="ticker"><span id="ticker-text">KAZI IT AND INSTITUTE — ভর্তি চলছে।</span></div>
+<main>
+<section class="block"><div class="wrap">
+<div class="kicker">Courses</div>
+<h1 data-site-key="courses_heading">সব কোর্স</h1>
+<p class="muted" data-site-key="courses_description">খুঁজুন, ফিল্টার করুন, তুলনা করুন — তারপর ভর্তি আবেদন করুন।</p>
+<div class="toolbar card">
+<input id="course-search" type="search" placeholder="কোর্স খুঁজুন… (যেমন: গ্রাফিক ডিজাইন)">
+<select id="filter-fee"><option value="all">সব ফি</option><option value="অফিস থেকে নিশ্চিত করুন">অফিস থেকে নিশ্চিত করুন</option></select>
+<select id="filter-duration"><option value="all">সব সময়কাল</option><option value="ব্যাচ অনুযায়ী নিশ্চিত করুন">ব্যাচ অনুযায়ী</option></select>
+<select id="sort-courses"><option value="default">সাজান: ডিফল্ট</option><option value="name">নাম (A–Z)</option><option value="fee">ফি (কম থেকে বেশি)</option></select>
+</div>
+<p class="muted" id="course-count"></p>
+<div class="course-grid" id="public-courses"></div>
+<p class="muted">ফি ও সময়কাল অফিস থেকে নিশ্চিত করুন — Admin Dashboard থেকে বাস্তব মান বসালে এখানেই আপডেট হবে।</p>
+</div></section></main>
+<footer class="site"><div class="wrap"><div class="cols">
+<div><h3>KAZI IT AND INSTITUTE</h3><p class="muted">হাতে-কলমে কম্পিউটার প্রশিক্ষণ — শিখুন, অনুশীলন করুন, ব্যবহার করুন।</p></div>
+<div><h4>দ্রুত লিংক</h4><p><a href="courses.html">সব কোর্স</a><br><a href="apply.html">ভর্তি আবেদন</a><br><a href="notices.html">নোটিশ</a><br><a href="student-login.html">Student Portal</a></p></div>
+<div><h4>যোগাযোগ</h4><p>WhatsApp: <a data-whatsapp href="https://wa.me/8801701090350">01701-090350</a><br><a href="https://www.facebook.com/share/1FeEdoq6AP/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook পেজ</a><br><a href="install-app.html">অ্যাপ ইনস্টল করুন</a></p></div>
+</div><p class="muted">© <span id="year"></span> KAZI IT AND INSTITUTE। সর্বস্বত্ব সংরক্ষিত।</p></div></footer>
+<a id="wa-float" data-whatsapp href="https://wa.me/8801701090350"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.2 14.2c-.2.7-1.3 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.4 0 .1 0 .7-.2 1.1z"/></svg> WhatsApp</a>
+<button id="to-top" type="button" style="display:none" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div id="install-bar" class="hidden"><span>অ্যাপ হিসেবে ইনস্টল করুন — হোম স্ক্রিন থেকে এক ক্লিকে খুলবে।</span><button class="btn" id="install-now" type="button">ইনস্টল</button><button class="btn ghost" id="install-later" type="button">পরে</button></div>
+<div id="toast" class="status hidden" style="position:fixed;left:50%;transform:translateX(-50%);bottom:80px;z-index:96"></div>
+<div id="compare-tray" class="compare-tray hidden"></div>
+</body></html>

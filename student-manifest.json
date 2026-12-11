@@ -1,13 +1,13 @@
 {
-  "name": "KAZI IT Student App",
+  "name": "KAZI IT Student",
   "short_name": "KAZI Student",
-  "description": "KAZI IT AND INSTITUTE student portal and notifications",
+  "description": "KAZI IT Student Portal",
   "start_url": "./student-login.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f6f8fc",
-  "theme_color": "#101b35",
+  "background_color": "#f4f7fd",
+  "theme_color": "#2f6bff",
   "icons": [
     {
       "src": "app-icon-192.png",

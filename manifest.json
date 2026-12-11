@@ -1,13 +1,13 @@
 {
   "name": "KAZI IT AND INSTITUTE",
   "short_name": "KAZI IT",
-  "description": "KAZI IT AND INSTITUTE official website and student portal",
+  "description": "KAZI IT AND INSTITUTE — কোর্স, ভর্তি, Student Portal ও অনলাইন ক্লাস",
   "start_url": "./home.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f6f8fc",
-  "theme_color": "#101b35",
+  "background_color": "#f4f7fd",
+  "theme_color": "#2f6bff",
   "icons": [
     {
       "src": "app-icon-192.png",
