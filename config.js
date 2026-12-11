@@ -1,9 +1,9 @@
-// Supabase settings: create a project at https://supabase.com, then paste Project URL and anon/public key.
-// Never put a service_role key here. This file is public.
+// Supabase settings for the new KAZI IT AND INSTITUTE project.
+// Publishable keys are safe for browser use; never put a secret/service_role key here.
 window.KAZI_CONFIG = {
-  SUPABASE_URL: "https://mppbzyijfvgfmmlslphv.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_aE3_KOYrmjfrDCzBjPIrjg_iqVPnrB5",
-  VAPID_PUBLIC_KEY: "", // Add the generated public VAPID key here after configuring Supabase Push.
+  SUPABASE_URL: "https://zrcapwuoopiqponqvqtm.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_7-mjx_qLufH_RhB8Oe8AXw_choC-VBd",
+  VAPID_PUBLIC_KEY: "", // Configure after generating VAPID keys for push notifications.
   WHATSAPP_NUMBER: "8801701090350",
   OWNER_FACEBOOK: "https://www.facebook.com/share/1Fi4nW5eRy/?mibextid=wwXIfr",
   INSTITUTE_FACEBOOK: "https://www.facebook.com/share/1FeEdoq6AP/?mibextid=wwXIfr",
